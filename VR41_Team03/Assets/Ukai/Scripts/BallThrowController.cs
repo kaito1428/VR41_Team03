@@ -1,12 +1,10 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 /// <summary>
-/// XRGrabInteractableで掴んだボールの投擲処理を管理するクラス
+/// ボールの投擲と衝突処理を管理するクラス
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(XRGrabInteractable))]
@@ -32,6 +30,12 @@ public class BallThrowController : MonoBehaviour
     [Tooltip("投擲に必要な最低速度")]
     private float m_MinThrowSpeed = 0.1f;
 
+    [Header("衝突通知")]
+
+    [SerializeField]
+    [Tooltip("通知表示を管理するクラス")]
+    private CustomerNotificationUI m_NotificationUI;
+
     // コンポーネント
     private Rigidbody m_Rigidbody;
     private XRGrabInteractable m_GrabInteractable;
@@ -55,15 +59,18 @@ public class BallThrowController : MonoBehaviour
     private readonly List<PositionSample> m_PositionSamples =
         new List<PositionSample>();
 
-    // 掴んでいるかどうか
+    // 掴み状態
     private bool m_IsGrabbed = false;
+
+    // 投擲後の通知済みフラグ
+    private bool m_HasNotified = false;
 
     private void Awake()
     {
         m_Rigidbody = GetComponent<Rigidbody>();
         m_GrabInteractable = GetComponent<XRGrabInteractable>();
 
-        // XRI標準の投擲処理と重複しないようにする
+        // XRI標準の投擲処理を無効化
         m_GrabInteractable.throwOnDetach = false;
     }
 
@@ -89,7 +96,7 @@ public class BallThrowController : MonoBehaviour
         // コントローラーの位置を記録
         RecordPosition();
 
-        // 設定時間より古い記録を削除
+        // 古い位置情報を削除
         RemoveOldSamples();
     }
 
@@ -104,13 +111,16 @@ public class BallThrowController : MonoBehaviour
 
         m_IsGrabbed = true;
 
-        // 過去の位置情報を初期化
+        // 位置情報を初期化
         m_PositionSamples.Clear();
+
+        // 通知フラグをリセット
+        m_HasNotified = false;
 
         // 掴んだ瞬間の位置を記録
         RecordPosition();
 
-        // 掴んだときの速度をリセット
+        // 速度をリセット
         m_Rigidbody.linearVelocity = Vector3.zero;
         m_Rigidbody.angularVelocity = Vector3.zero;
     }
@@ -125,13 +135,13 @@ public class BallThrowController : MonoBehaviour
             return;
         }
 
-        // 離した瞬間の位置も記録
+        // 離した瞬間の位置を記録
         RecordPosition();
 
-        // コントローラーの移動速度を計算
+        // 投擲速度を計算
         Vector3 throwVelocity = CalculateThrowVelocity();
 
-        // 投擲速度の調整
+        // 投擲速度を調整
         throwVelocity *= m_ThrowSpeedMultiplier;
 
         // 最大速度を制限
@@ -153,6 +163,45 @@ public class BallThrowController : MonoBehaviour
         m_IsGrabbed = false;
         m_InteractorTransform = null;
         m_PositionSamples.Clear();
+    }
+
+    /// <summary>
+    /// ボールが何かに衝突したときの処理
+    /// </summary>
+    private void OnCollisionEnter(Collision collision)
+    {
+        // 掴んでいる間は判定しない
+        if (m_IsGrabbed)
+        {
+            return;
+        }
+
+        // すでに通知済みなら処理しない
+        if (m_HasNotified)
+        {
+            return;
+        }
+
+        // 衝突相手から迷惑客を取得
+        TroublesomeCustomerAI customer =
+            collision.collider.GetComponentInParent<TroublesomeCustomerAI>();
+
+        // 迷惑客以外なら何もしない
+        if (customer == null)
+        {
+            return;
+        }
+
+        // 通知済みにする
+        m_HasNotified = true;
+
+        // 通知を表示
+        if (m_NotificationUI != null)
+        {
+            m_NotificationUI.ShowNotification(
+                "迷惑客にボールが当たった！"
+            );
+        }
     }
 
     /// <summary>
@@ -198,6 +247,7 @@ public class BallThrowController : MonoBehaviour
         }
 
         PositionSample first = m_PositionSamples[0];
+
         PositionSample last =
             m_PositionSamples[m_PositionSamples.Count - 1];
 
