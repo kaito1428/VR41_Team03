@@ -520,4 +520,12 @@ public class CustomerAI : MonoBehaviour
 
         return true;
     }
+
+    /// <summary>
+    /// ‚±‚Ì‹q‚ª¶¬‚µ‚½¤•i‚©Šm”F‚·‚é
+    /// </summary>
+    public bool IsSpawnedProduct(GameObject product)
+    {
+        return m_SpawnedProducts.Contains(product);
+    }
 }

@@ -32,6 +32,8 @@ public class Money : MonoBehaviour
         if (m_GrabInteractable != null)
         {
             m_GrabInteractable.selectEntered.RemoveListener(OnGrab);
+
+            AudioManager.Instance.PlaySE("Cash_SE");
         }
     }
 
