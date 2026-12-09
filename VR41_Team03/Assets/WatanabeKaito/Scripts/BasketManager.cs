@@ -17,40 +17,86 @@ public class BasketManager : MonoBehaviour
 
     private CustomerAI m_CurrentCustomer;
 
+    // カゴの中に現在存在する商品
+    private List<GameObject> m_ItemsInsideBasket =
+        new List<GameObject>();
+
     private void Update()
     {
-        // 現在の先頭客を取得
-        CustomerAI customer = m_QueueManager != null ? m_QueueManager.FrontCustomer : null;
+        CustomerAI customer =
+         m_QueueManager != null
+         ? m_QueueManager.FrontCustomer
+         : null;
 
-        // 客が変わった場合
         if (customer != m_CurrentCustomer)
         {
             m_CurrentCustomer = customer;
         }
 
+        UpdateBasketItems();
+
         AutoCompleteCheckout();
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void UpdateBasketItems()
     {
-        if (other.CompareTag("ITEM"))
+        basketItems.Clear();
+
+        for (int i = m_ItemsInsideBasket.Count - 1; i >= 0; i--)
         {
-            Item item = other.GetComponent<Item>();
-            if (item != null)
+            GameObject itemObject = m_ItemsInsideBasket[i];
+
+            if (itemObject == null)
             {
-                item.SetBasketIn(true); // アイテムがバスケットに入ったことを設定
+                m_ItemsInsideBasket.RemoveAt(i);
+                continue;
+            }
 
-                // 商品がスキャン済みかどうかを確認し、スキャン済みの場合のみバスケットに追加
-                if (item.IsScanned() && !basketItems.Contains(other.gameObject))
-                {
-                    basketItems.Add(other.gameObject); // アイテムをバスケットに追加
+            Item item = itemObject.GetComponent<Item>();
 
-                    Debug.Log($"商品がかごに入りました：{other.gameObject.name}");
-                }
+            if (item != null && item.IsScanned())
+            {
+                basketItems.Add(itemObject);
             }
         }
     }
 
+    private void OnTriggerEnter(Collider other)
+    {
+        if (!other.CompareTag("ITEM"))
+            return;
+
+        Item item = other.GetComponent<Item>();
+
+        if (item == null)
+            return;
+
+        item.SetBasketIn(true);
+
+        GameObject itemObject = item.gameObject;
+
+        if (!m_ItemsInsideBasket.Contains(itemObject))
+        {
+            m_ItemsInsideBasket.Add(itemObject);
+        }
+    }
+    private void OnTriggerExit(Collider other)
+    {
+        if (!other.CompareTag("ITEM"))
+            return;
+
+        Item item = other.GetComponent<Item>();
+
+        if (item == null)
+            return;
+
+        item.SetBasketIn(false);
+
+        GameObject itemObject = item.gameObject;
+
+        m_ItemsInsideBasket.Remove(itemObject);
+        basketItems.Remove(itemObject);
+    }
     // バスケットに入っているアイテムのリストを取得するメソッド
     public List<GameObject> GetBasketItems()
     {
@@ -73,7 +119,6 @@ public class BasketManager : MonoBehaviour
         //m_CurrentCustomer.CompleteCheckout(); // 会計完了
     }
 
-    // 自動会計判定
     private void AutoCompleteCheckout()
     {
         if (m_CurrentCustomer == null)
@@ -84,9 +129,20 @@ public class BasketManager : MonoBehaviour
         if (expectedCount <= 0)
             return;
 
-        GetBasketItems();
+        int collectedCount = 0;
 
-        if (basketItems.Count != expectedCount)
+        // カゴに入っている商品を確認
+        foreach (GameObject product in basketItems)
+        {
+            // 現在の客が生成した商品だけを数える
+            if (m_CurrentCustomer.IsSpawnedProduct(product))
+            {
+                collectedCount++;
+            }
+        }
+
+        // 注文された商品がすべて入っていなければ終了
+        if (collectedCount < expectedCount)
             return;
 
         ClearBasket();

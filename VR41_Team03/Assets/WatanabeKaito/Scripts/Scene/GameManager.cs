@@ -8,6 +8,8 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         m_TroubleCustomerSpawner.BeginGame();
+
+        AudioManager.Instance.PlayBGM("Game_BGM");
     }
 
     private void Update()

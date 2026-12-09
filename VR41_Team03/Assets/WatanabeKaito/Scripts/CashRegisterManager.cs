@@ -30,6 +30,8 @@ public class CashRegisterManager : MonoBehaviour
 
                     m_transactionTotalUI.UpdateTransactionTotal(price);
 
+                    AudioManager.Instance.PlaySE("Scan_SE");
+
                     item.SetScanned(true);
                 }
                 else

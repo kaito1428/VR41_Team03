@@ -2,6 +2,11 @@ using UnityEngine;
 
 public class ResultManager : MonoBehaviour
 {
+    private void Start()
+    {
+        AudioManager.Instance.PlayBGM("Result_BGM");
+    }
+
     public void SceneChangeTitle()
     {
        SceneController.Instance.ChangeScene(SceneController.SCENE_TYPE.TITLE, SceneTransition.TRANSITION_TYPE.FADE);
