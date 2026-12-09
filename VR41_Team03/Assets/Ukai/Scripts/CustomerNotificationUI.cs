@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using TMPro;
@@ -8,6 +9,7 @@ using TMPro;
 public class CustomerNotificationUI : MonoBehaviour
 {
     [Header("通知UI")]
+
     [SerializeField]
     private TMP_Text m_NotificationText;
 
@@ -15,14 +17,53 @@ public class CustomerNotificationUI : MonoBehaviour
     private CanvasGroup m_CanvasGroup;
 
     [Header("表示設定")]
+
     [SerializeField]
     private float m_DisplayDuration = 2.0f;
+
+    [Header("ビルボード設定")]
+
+    [SerializeField]
+    [Tooltip("プレイヤーのHMDカメラ")]
+    private Transform m_TargetCamera;
 
     private Coroutine m_DisplayCoroutine;
 
     private void Awake()
     {
+        if (m_TargetCamera == null)
+        {
+            Camera mainCamera = Camera.main;
+
+            if (mainCamera != null)
+            {
+                m_TargetCamera = mainCamera.transform;
+            }
+        }
+
         m_CanvasGroup.alpha = 0.0f;
+    }
+
+    private void LateUpdate()
+    {
+        UpdateBillboard();
+    }
+
+    /// <summary>
+    /// カメラに正対させる
+    /// </summary>
+    private void UpdateBillboard()
+    {
+        if (m_TargetCamera == null)
+        {
+            return;
+        }
+
+        // カメラの正面方向を向く
+        transform.rotation = Quaternion.LookRotation(
+            transform.position - m_TargetCamera.position,
+            Vector3.up
+        );
     }
 
     /// <summary>
@@ -40,8 +81,6 @@ public class CustomerNotificationUI : MonoBehaviour
 
     private IEnumerator DisplayNotification(string message)
     {
-        Debug.Log(message);
-
         m_NotificationText.text = message;
         m_CanvasGroup.alpha = 1.0f;
 

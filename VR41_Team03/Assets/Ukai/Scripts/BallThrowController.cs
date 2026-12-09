@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -29,12 +30,6 @@ public class BallThrowController : MonoBehaviour
     [SerializeField]
     [Tooltip("投擲に必要な最低速度")]
     private float m_MinThrowSpeed = 0.1f;
-
-    [Header("衝突通知")]
-
-    [SerializeField]
-    [Tooltip("通知表示を管理するクラス")]
-    private CustomerNotificationUI m_NotificationUI;
 
     // コンポーネント
     private Rigidbody m_Rigidbody;
@@ -170,14 +165,8 @@ public class BallThrowController : MonoBehaviour
     /// </summary>
     private void OnCollisionEnter(Collision collision)
     {
-        // 掴んでいる間は判定しない
-        if (m_IsGrabbed)
-        {
-            return;
-        }
-
-        // すでに通知済みなら処理しない
-        if (m_HasNotified)
+        // 掴んでいる間、または通知済みなら処理しない
+        if (m_IsGrabbed || m_HasNotified)
         {
             return;
         }
@@ -192,16 +181,28 @@ public class BallThrowController : MonoBehaviour
             return;
         }
 
+        // 迷惑客の通知UIを取得
+        CustomerNotificationUI notificationUI =
+            customer.GetComponentInChildren<CustomerNotificationUI>();
+
+        // 通知UIが見つからなければ何もしない
+        if (notificationUI == null)
+        {
+            Debug.LogWarning(
+                "迷惑客にCustomerNotificationUIが見つかりません。",
+                customer
+            );
+
+            return;
+        }
+
         // 通知済みにする
         m_HasNotified = true;
 
-        // 通知を表示
-        if (m_NotificationUI != null)
-        {
-            m_NotificationUI.ShowNotification(
-                "迷惑客にボールが当たった！"
-            );
-        }
+        // 迷惑客の頭上に通知を表示
+        notificationUI.ShowNotification("Hit!!");
+
+        customer.Leave();
     }
 
     /// <summary>

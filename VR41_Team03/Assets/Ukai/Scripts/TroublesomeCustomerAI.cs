@@ -25,6 +25,7 @@ public class TroublesomeCustomerAI : MonoBehaviour
 
     [Tooltip("店内のランダムな移動先を探す最大試行回数")]
     [SerializeField] private int m_MaxSampleAttempts = 10;
+
     private NavMeshAgent m_Agent;
 
     // Spawnerから受け取るシーン固有の参照
@@ -154,6 +155,20 @@ public class TroublesomeCustomerAI : MonoBehaviour
             m_MoveTimer = 0f;
             SetRandomDestination();
         }
+    }
+
+    /// <summary>
+    /// ボールが当たったときに呼び出す退店処理
+    /// </summary>
+    public void Leave()
+    {
+        // すでに退店中なら何もしない
+        if (m_State == CustomerState.Leaving)
+            return;
+
+        Debug.Log($"{name}: ボールが命中！退店します。");
+
+        StartLeaving();
     }
 
     /// <summary>
