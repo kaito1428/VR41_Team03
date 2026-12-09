@@ -433,6 +433,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8684096481144641667}
     m_Modifications:
+    - target: {fileID: 2870444325158897796, guid: e760aac9727569a4faff8e529b1f4ebe, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: ea5888ccd0975644d818a8614251bebb, type: 2}
     - target: {fileID: 3927503875114477191, guid: e760aac9727569a4faff8e529b1f4ebe, type: 3}
       propertyPath: m_Name
       value: Character 08

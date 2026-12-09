@@ -38,6 +38,9 @@ public class CustomerAI : MonoBehaviour
 
     private bool m_IsInitialized;
 
+    // アニメーション設定
+    private Animator m_Animator;
+
 
     // =================================
     // プロパティ
@@ -58,6 +61,11 @@ public class CustomerAI : MonoBehaviour
     private void Awake()
     {
         m_Agent = GetComponent<NavMeshAgent>();
+
+        if(m_Animator == null)
+        {
+            m_Animator = GetComponentInChildren<Animator>();
+        }
     }
 
 
@@ -208,6 +216,8 @@ public class CustomerAI : MonoBehaviour
                 UpdateLeaving();
                 break;
         }
+
+        UpdateAnimation();
     }
 
 
@@ -527,5 +537,19 @@ public class CustomerAI : MonoBehaviour
     public bool IsSpawnedProduct(GameObject product)
     {
         return m_SpawnedProducts.Contains(product);
+    }
+
+    /// <summary>
+    /// 移動状態に応じてアニメーションを更新
+    /// </summary>
+    private void UpdateAnimation()
+    {
+        if (m_Animator == null || m_Agent == null)
+            return;
+
+        // NavMeshAgentの移動速度から歩行状態を判定
+        bool isWalking = m_Agent.velocity.sqrMagnitude > 0.01f;
+
+        m_Animator.SetBool("Walking", isWalking);
     }
 }
