@@ -550,6 +550,13 @@ public class CustomerAI : MonoBehaviour
         // NavMeshAgent‚ÌˆÚ“®‘¬“x‚©‚ç•àsó‘Ô‚ð”»’è
         bool isWalking = m_Agent.velocity.sqrMagnitude > 0.01f;
 
-        m_Animator.SetBool("Walking", isWalking);
+        if (m_State == CustomerState.Leaving)
+        {
+            m_Animator.SetBool("Happy Walk", isWalking);
+        }
+        else
+        {
+            m_Animator.SetBool("Walking", isWalking);
+        }
     }
 }
